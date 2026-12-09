@@ -1,5 +1,7 @@
 package dev.marcosfarias.pokedex.ui.pokedex
 
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dev.marcosfarias.pokedex.database.dao.PokemonDAO
 import dev.marcosfarias.pokedex.model.Pokemon
@@ -14,27 +16,44 @@ class PokedexViewModel(
     private val pokemonService: PokemonService
 ) : ViewModel() {
 
-    init {
-        initNetworkRequest()
+    enum class LoadState {
+        LOADING, LOADED, ERROR
     }
 
-    private fun initNetworkRequest() {
-        val call = pokemonService.get()
+    private val mutableLoadState = MutableLiveData<LoadState>()
+    val loadState: LiveData<LoadState> = mutableLoadState
 
-        call.enqueue(object : Callback<List<Pokemon>?> {
+    init {
+        reload()
+    }
+
+    fun reload() {
+        if (mutableLoadState.value == LoadState.LOADING) return
+
+        mutableLoadState.value = LoadState.LOADING
+        pokemonService.get().enqueue(object : Callback<List<Pokemon>?> {
             override fun onResponse(
                 call: Call<List<Pokemon>?>?,
                 response: Response<List<Pokemon>?>?
             ) {
-                response?.body()?.let { pokemons: List<Pokemon> ->
-                    thread {
+                val pokemons = response?.takeIf { it.isSuccessful }?.body()
+                if (pokemons.isNullOrEmpty()) {
+                    mutableLoadState.value = LoadState.ERROR
+                    return
+                }
+
+                thread {
+                    try {
                         pokemonDAO.add(pokemons)
+                        mutableLoadState.postValue(LoadState.LOADED)
+                    } catch (exception: Exception) {
+                        mutableLoadState.postValue(LoadState.ERROR)
                     }
                 }
             }
 
             override fun onFailure(call: Call<List<Pokemon>?>?, t: Throwable?) {
-                // TODO handle failure
+                mutableLoadState.value = LoadState.ERROR
             }
         })
     }

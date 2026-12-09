@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.core.view.isVisible
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
@@ -23,6 +24,7 @@ class PokedexFragment : Fragment() {
     private val pokedexViewModel: PokedexViewModel by viewModel()
     private var viewBinding: FragmentPokedexBinding? = null
     private var selectedPokemonId: String? = null
+    private var hasCachedPokemon = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -74,10 +76,16 @@ class PokedexFragment : Fragment() {
                         startPostponedEnterTransition()
                     }
                 })
-            if (pokemons.isNotEmpty()){
-                viewBinding?.progressBar?.visibility = View.GONE
-            }
+            hasCachedPokemon = pokemons.isNotEmpty()
+            renderLoadState()
         })
+
+        pokedexViewModel.loadState.observe(viewLifecycleOwner) {
+            renderLoadState()
+        }
+        viewBinding?.retryButton?.setOnClickListener {
+            pokedexViewModel.reload()
+        }
 
         val speedDialView = viewBinding?.speedDial
         speedDialView?.inflate(R.menu.menu_pokedex)
@@ -99,6 +107,13 @@ class PokedexFragment : Fragment() {
                 }
             }
         })
+    }
+
+    private fun renderLoadState() {
+        val binding = viewBinding ?: return
+        val state = pokedexViewModel.loadState.value
+        binding.progressBar.isVisible = !hasCachedPokemon && state == PokedexViewModel.LoadState.LOADING
+        binding.loadError.isVisible = state == PokedexViewModel.LoadState.ERROR
     }
 
     private fun showAllGen() {
