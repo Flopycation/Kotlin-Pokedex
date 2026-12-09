@@ -1,0 +1,23 @@
+# Kotlin-Pokedex: guía de esta copia
+
+Esta es una copia de [mrcsxsiq/Kotlin-Pokedex](https://github.com/mrcsxsiq/Kotlin-Pokedex), copyright © 2019 Marcos Paulo Farias. Se conservan la [licencia MIT](LICENSE) y el [README original](README.md), que acredita el diseño a Saepul Nahwan. El [cambio propio de esta copia](https://github.com/Flopycation/Kotlin-Pokedex/commit/df8f0ef552c706791df386b4023595992dd9612f) actualiza el plugin de Android, el wrapper de Gradle y la configuración del JDK del IDE; no añade funcionalidades de la aplicación.
+
+## Qué hace y qué queda incompleto
+
+Tiene un módulo `app/` con actividades y fragmentos XML, View Binding, Navigation, ViewModels, LiveData y Koin. La cuadrícula obtiene `pokemon.json` de una revisión fijada de un Gist externo, lo interpreta con Retrofit y Gson y lo guarda mediante Room. Incluye inicio, cuadrícula y fichas con descripción, estadísticas y evolución cuando hay datos. No utiliza PokéAPI ni Jetpack Compose en esta rama.
+
+La búsqueda tiene interfaz pero no está implementada; las generaciones muestran opciones sin conectar el filtro a la cuadrícula. Noticias utiliza contenido de muestra y movimientos es un esqueleto. En la primera carga necesita acceso al Gist; ante un error no hay una pantalla de reintento. Los datos ya guardados pueden seguir apareciendo sin red.
+
+## Cómo usarlo
+
+- Abrir la raíz en Android Studio compatible con AGP 7.4.1, usar JDK 11 para Gradle e instalar la plataforma Android SDK 31. El wrapper fija Gradle 7.5 y el proyecto usa Kotlin 1.6.21. El dispositivo debe tener Android 6.0 (API 23) o posterior.
+- Sincronizar Gradle y ejecutar `app`. Desde la raíz: `./gradlew :app:assembleDebug` y, con el dispositivo disponible, `./gradlew :app:installDebug`. En Windows usar `gradlew.bat`. El APK de depuración suele quedar en `app/build/outputs/apk/debug/app-debug.apk`.
+- Hace falta red para descargar dependencias y para la primera carga. Android Studio puede configurar la ruta del SDK; también se admite `sdk.dir` en la configuración local. No se validó la compilación ni la ejecución en un emulador para esta guía.
+
+## Qué mejorar
+
+1. Reproducir la compilación en CI e introducir estados de carga, error, vacío y reintento; probar también una primera carga sin red.
+2. Implementar búsqueda y filtro de generaciones. Sustituir los marcadores de noticias y movimientos por funcionalidad definida o documentarlos como ejemplos.
+3. Actualizar dependencias y revisar si se sigue necesitando el permiso global para tráfico HTTP. Probar imágenes y datos antes de restringirlo. Mantener la atribución y comprobar por separado los derechos de los recursos que no cubre la licencia de código.
+
+**Lenguaje:** Kotlin sigue siendo la elección adecuada para esta aplicación Android. Los archivos Kotlin se encuentran bajo `src/main/java`, pero eso no convierte el proyecto en Java. Conviene corregir los flujos incompletos y mejorar las pruebas antes de cambiar de lenguaje o de tecnología de interfaz.
