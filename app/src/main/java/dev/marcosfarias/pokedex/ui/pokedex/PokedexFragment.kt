@@ -5,8 +5,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
-import androidx.fragment.app.Fragment
 import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
@@ -44,6 +44,7 @@ class PokedexFragment : Fragment() {
             PokemonColorUtil(view.context).convertColor(R.color.background)
 
         viewBinding = FragmentPokedexBinding.bind(view)
+        hasCachedPokemon = false
 
         val layoutManager = GridLayoutManager(context, 2)
         viewBinding?.recyclerView?.layoutManager = layoutManager
@@ -112,8 +113,16 @@ class PokedexFragment : Fragment() {
     private fun renderLoadState() {
         val binding = viewBinding ?: return
         val state = pokedexViewModel.loadState.value
+        // Un fallo de actualización no invalida los datos que ya están en pantalla.
         binding.progressBar.isVisible = !hasCachedPokemon && state == PokedexViewModel.LoadState.LOADING
-        binding.loadError.isVisible = state == PokedexViewModel.LoadState.ERROR
+        if (state == PokedexViewModel.LoadState.ERROR) {
+            binding.loadErrorMessage.setText(
+                if (hasCachedPokemon) R.string.pokedex_refresh_error else R.string.pokedex_load_error
+            )
+            binding.loadError.isVisible = true
+        } else {
+            binding.loadError.isVisible = false
+        }
     }
 
     private fun showAllGen() {

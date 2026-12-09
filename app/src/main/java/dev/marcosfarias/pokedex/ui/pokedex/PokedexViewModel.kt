@@ -28,6 +28,7 @@ class PokedexViewModel(
     }
 
     fun reload() {
+        // Mantiene una única carga activa aunque se pulse reintentar varias veces.
         if (mutableLoadState.value == LoadState.LOADING) return
 
         mutableLoadState.value = LoadState.LOADING
@@ -42,6 +43,7 @@ class PokedexViewModel(
                     return
                 }
 
+                // Room conserva el catálogo local; la escritura se hace fuera del hilo de UI.
                 thread {
                     try {
                         pokemonDAO.add(pokemons)

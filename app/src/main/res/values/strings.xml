@@ -33,4 +33,6 @@
     <string name="dashboard_tab_4">Moves</string>
     <string name="pokedex_load_error">Could not load Pokémon.</string>
     <string name="retry">Retry</string>
+    <string name="pokedex_refresh_error">Could not refresh. Showing saved Pokémon.</string>
+    <string name="pokedex_loading">Loading Pokémon</string>
 </resources>

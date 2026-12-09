@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pokedex_load_error">No se han podido cargar los Pokémon.</string>
+    <string name="pokedex_refresh_error">No se ha podido actualizar. Se muestran los Pokémon guardados.</string>
+    <string name="pokedex_loading">Cargando Pokémon</string>
+    <string name="retry">Reintentar</string>
+</resources>
