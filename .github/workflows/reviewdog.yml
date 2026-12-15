@@ -19,5 +19,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '11'
+      - name: Compile debug APK and run local unit tests
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
       - name: Run existing project lint task
         run: bash ./gradlew --no-daemon :app:ktlint
