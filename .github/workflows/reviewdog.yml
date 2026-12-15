@@ -1,5 +1,11 @@
 name: Kotlin lint
-on: [pull_request]
+on:
+  push:
+    branches: [master, 'fix/pokedex-load-retry']
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
 permissions:
   contents: read
 jobs:
@@ -20,6 +26,6 @@ jobs:
           distribution: temurin
           java-version: '11'
       - name: Compile debug APK and run local unit tests
-        run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+        run: bash ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
       - name: Run existing project lint task
         run: bash ./gradlew --no-daemon :app:ktlint
