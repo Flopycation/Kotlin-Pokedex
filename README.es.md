@@ -14,6 +14,14 @@ La búsqueda tiene interfaz pero no está implementada; las generaciones muestra
 - Sincronizar Gradle y ejecutar `app`. Desde la raíz: `./gradlew :app:assembleDebug` y, con el dispositivo disponible, `./gradlew :app:installDebug`. En Windows usar `gradlew.bat`. El APK de depuración suele quedar en `app/build/outputs/apk/debug/app-debug.apk`.
 - Hace falta red para descargar dependencias y para la primera carga. Android Studio puede configurar la ruta del SDK; también se admite `sdk.dir` en la configuración local. No se validó la compilación ni la ejecución en un emulador para esta guía.
 
+## Riesgos de compilación — 15/12/2026
+
+La pareja AGP 7.4.1 / Gradle 7.5 cumple el mínimo de Android Developers. Kotlin Gradle Plugin 1.6.21, sin embargo, queda fuera del intervalo de compatibilidad plena publicado por [JetBrains](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin) para esta combinación. No demuestra que la aplicación falle: se requiere una compilación real antes de decidir una migración.
+
+El workflow de esta revisión ejecuta únicamente `:app:ktlint`. No acredita compilación, APK ni pruebas unitarias. Para distinguir esas comprobaciones, ejecutar también `./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug` en un entorno con JDK 11, SDK 31 y dependencias disponibles.
+
+El módulo app declara MockK 1.12.4 y un agente JVM 1.12.0 para pruebas unitarias; en las instrumentadas declara 1.12.4. La versión efectivamente resuelta no se ha verificado. Revisar con `dependencyInsight` antes de cambiar versiones.
+
 ## Qué mejorar
 
 1. Ejecutar el análisis Kotlin de CI con JDK 11, SDK 31 y acciones fijadas por SHA, y compilar el APK y ejecutar las pruebas unitarias. El 15/12/2026 se contrastó el wrapper de Gradle 7.5 y su huella de distribución con los originales oficiales; no equivale a una compilación validada. Probar carga inicial sin red, error, reintento y caché. Una respuesta vacía se trata actualmente como error.
