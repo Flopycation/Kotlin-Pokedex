@@ -6,7 +6,7 @@ Esta es una copia de [mrcsxsiq/Kotlin-Pokedex](https://github.com/mrcsxsiq/Kotli
 
 Tiene un módulo `app/` con actividades y fragmentos XML, View Binding, Navigation, ViewModels, LiveData y Koin. La cuadrícula obtiene `pokemon.json` de una revisión fijada de un Gist externo, lo interpreta con Retrofit y Gson y lo guarda mediante Room. Incluye inicio, cuadrícula y fichas con descripción, estadísticas y evolución cuando hay datos. No utiliza PokéAPI ni Jetpack Compose en esta rama.
 
-La búsqueda tiene interfaz pero no está implementada; las generaciones muestran opciones sin conectar el filtro a la cuadrícula. Noticias utiliza contenido de muestra y movimientos es un esqueleto. En la primera carga necesita acceso al Gist; ante un error no hay una pantalla de reintento. Los datos ya guardados pueden seguir apareciendo sin red.
+La búsqueda tiene interfaz pero no está implementada; las generaciones muestran opciones sin conectar el filtro a la cuadrícula. Noticias utiliza contenido de muestra y movimientos es un esqueleto. En la primera carga necesita acceso al Gist. Esta rama de revisión incluye estados de carga y error y botón de reintento; los datos ya guardados se conservan cuando falla la actualización. Las pruebas de ViewModel están escritas, pero falta ejecutarlas con Gradle y comprobar la interfaz en Android.
 
 ## Cómo usarlo
 
@@ -16,8 +16,8 @@ La búsqueda tiene interfaz pero no está implementada; las generaciones muestra
 
 ## Qué mejorar
 
-1. Reproducir la compilación en CI e introducir estados de carga, error, vacío y reintento; probar también una primera carga sin red.
+1. Ejecutar el análisis Kotlin de CI con JDK 11, SDK 31 y acciones fijadas por SHA, y compilar el APK y ejecutar las pruebas unitarias. El 15/12/2026 se contrastó el wrapper de Gradle 7.5 y su huella de distribución con los originales oficiales; no equivale a una compilación validada. Probar carga inicial sin red, error, reintento y caché. Una respuesta vacía se trata actualmente como error.
 2. Implementar búsqueda y filtro de generaciones. Sustituir los marcadores de noticias y movimientos por funcionalidad definida o documentarlos como ejemplos.
-3. Actualizar dependencias y revisar si se sigue necesitando el permiso global para tráfico HTTP. Probar imágenes y datos antes de restringirlo. Mantener la atribución y comprobar por separado los derechos de los recursos que no cubre la licencia de código.
+3. Actualizar dependencias y revisar el permiso global para tráfico HTTP. El endpoint de datos configurado utiliza HTTPS, pero las direcciones de imágenes proceden del catálogo externo. El 15/12/2026 no se pudo recuperar el catálogo fijado; por tanto, no se ha validado que todas las imágenes funcionen con HTTPS ni retirado el permiso. Mantener la atribución y comprobar por separado los derechos de los recursos que no cubre la licencia de código.
 
 **Lenguaje:** Kotlin sigue siendo la elección adecuada para esta aplicación Android. Los archivos Kotlin se encuentran bajo `src/main/java`, pero eso no convierte el proyecto en Java. Conviene corregir los flujos incompletos y mejorar las pruebas antes de cambiar de lenguaje o de tecnología de interfaz.
