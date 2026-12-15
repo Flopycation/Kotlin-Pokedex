@@ -1,4 +1,4 @@
-name: Kotlin lint
+name: Android CI
 on:
   push:
     branches: [master, 'fix/pokedex-load-retry']
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   ktlint:
-    name: Check Code Quality
+    name: Build, test and lint
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -29,3 +29,9 @@ jobs:
         run: bash ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
       - name: Run existing project lint task
         run: bash ./gradlew --no-daemon :app:ktlint
+      - name: Verify debug APK and record size
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "${ANDROID_HOME}/build-tools/30.0.3/apksigner" verify --verbose "$apk"
+          sha256sum "$apk"
+          wc -c "$apk"
