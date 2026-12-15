@@ -4,4 +4,10 @@
     <string name="pokedex_refresh_error">No se ha podido actualizar. Se muestran los Pokémon guardados.</string>
     <string name="pokedex_loading">Cargando Pokémon</string>
     <string name="retry">Reintentar</string>
+    <string name="catalog_search_hint">Buscar por nombre o número</string>
+    <string name="catalog_all_generations">Todas las generaciones</string>
+    <string name="catalog_apply">Aplicar</string>
+    <string name="catalog_clear">Limpiar</string>
+    <string name="catalog_empty">Ningún Pokémon coincide con estos filtros.</string>
+    <string name="catalog_count">Pokédex (%1$d)</string>
 </resources>

@@ -1,6 +1,9 @@
 package dev.marcosfarias.pokedex.ui.pokedex
 
 import android.os.Bundle
+import android.text.InputType
+import android.widget.EditText
+import androidx.appcompat.app.AlertDialog
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,8 +17,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.leinardi.android.speeddial.SpeedDialView
 import dev.marcosfarias.pokedex.R
 import dev.marcosfarias.pokedex.databinding.FragmentPokedexBinding
-import dev.marcosfarias.pokedex.ui.generation.GenerationFragment
-import dev.marcosfarias.pokedex.ui.search.SearchFragment
+import dev.marcosfarias.pokedex.model.Pokemon
 import dev.marcosfarias.pokedex.utils.PokemonColorUtil
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -25,6 +27,21 @@ class PokedexFragment : Fragment() {
     private var viewBinding: FragmentPokedexBinding? = null
     private var selectedPokemonId: String? = null
     private var hasCachedPokemon = false
+    private var catalog: List<Pokemon> = emptyList()
+    private var query = ""
+    private var generation = 0
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        query = savedInstanceState?.getString("catalog_query").orEmpty()
+        generation = savedInstanceState?.getInt("catalog_generation") ?: 0
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("catalog_query", query)
+        outState.putInt("catalog_generation", generation)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -50,34 +67,9 @@ class PokedexFragment : Fragment() {
         viewBinding?.recyclerView?.layoutManager = layoutManager
 
         pokedexViewModel.getListPokemon().observe(viewLifecycleOwner, Observer { pokemons ->
-            viewBinding?.recyclerView?.adapter = PokemonAdapter(
-                list = pokemons,
-                itemClickedListener = { pokemon, viewHolder ->
-                    selectedPokemonId = pokemon.id
-
-                    val extras = FragmentNavigatorExtras(
-                        viewHolder.itemView to viewHolder.viewBinding.imageView.transitionName
-                    )
-
-                    val bundle = bundleOf(
-                        "id" to pokemon.id,
-                        "name" to pokemon.name
-                    )
-
-                    findNavController()
-                        .navigate(
-                            R.id.action_navigation_pokedex_to_navigation_dashboard,
-                            bundle,
-                            null,
-//                            extras
-                        )
-                },
-                imageLoadedListener = { pokemon, _ ->
-                    if (pokemon.id == selectedPokemonId) {
-                        startPostponedEnterTransition()
-                    }
-                })
+            catalog = pokemons
             hasCachedPokemon = pokemons.isNotEmpty()
+            renderCatalog()
             renderLoadState()
         })
 
@@ -110,6 +102,44 @@ class PokedexFragment : Fragment() {
         })
     }
 
+    private fun renderCatalog() {
+        val binding = viewBinding ?: return
+        val filtered = catalog.filter { CatalogFilter.matches(it.id, it.name, query, generation) }
+        binding.catalogTitle.text = if (query.isBlank() && generation == 0) {
+            getString(R.string.app_name)
+        } else {
+            getString(R.string.catalog_count, filtered.size)
+        }
+        binding.catalogEmpty.isVisible = hasCachedPokemon && filtered.isEmpty()
+        viewBinding?.recyclerView?.adapter = PokemonAdapter(
+            list = filtered,
+            itemClickedListener = { pokemon, viewHolder ->
+                selectedPokemonId = pokemon.id
+
+                val extras = FragmentNavigatorExtras(
+                    viewHolder.itemView to viewHolder.viewBinding.imageView.transitionName
+                )
+
+                val bundle = bundleOf(
+                    "id" to pokemon.id,
+                    "name" to pokemon.name
+                )
+
+                findNavController()
+                    .navigate(
+                        R.id.action_navigation_pokedex_to_navigation_dashboard,
+                        bundle,
+                        null,
+//                            extras
+                    )
+            },
+            imageLoadedListener = { pokemon, _ ->
+                if (pokemon.id == selectedPokemonId) {
+                    startPostponedEnterTransition()
+                }
+            })
+    }
+
     private fun renderLoadState() {
         val binding = viewBinding ?: return
         val state = pokedexViewModel.loadState.value
@@ -126,13 +156,48 @@ class PokedexFragment : Fragment() {
     }
 
     private fun showAllGen() {
-        val dialog = GenerationFragment()
-        dialog.show(childFragmentManager, "")
+        val labels = arrayOf(
+            getString(R.string.catalog_all_generations),
+            getString(R.string.generation_item_1),
+            getString(R.string.generation_item_2),
+            getString(R.string.generation_item_3),
+            getString(R.string.generation_item_4),
+            getString(R.string.generation_item_5),
+            getString(R.string.generation_item_6),
+            getString(R.string.generation_item_7),
+            getString(R.string.generation_item_8)
+        )
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.generation)
+            .setSingleChoiceItems(labels, generation) { dialog, which ->
+                generation = which
+                renderCatalog()
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun showSearch() {
-        val dialog = SearchFragment()
-        dialog.show(childFragmentManager, "")
+        val input = EditText(requireContext()).apply {
+            hint = getString(R.string.catalog_search_hint)
+            inputType = InputType.TYPE_CLASS_TEXT
+            setSingleLine(true)
+            setText(query)
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.catalog_search_hint)
+            .setView(input)
+            .setPositiveButton(R.string.catalog_apply) { _, _ ->
+                query = input.text.toString()
+                renderCatalog()
+            }
+            .setNeutralButton(R.string.catalog_clear) { _, _ ->
+                query = ""
+                renderCatalog()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     override fun onDestroyView() {
