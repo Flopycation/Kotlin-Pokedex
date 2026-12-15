@@ -2,16 +2,15 @@ package dev.marcosfarias.pokedex.ui.pokedex
 
 import android.os.Bundle
 import android.text.InputType
-import android.widget.EditText
-import androidx.appcompat.app.AlertDialog
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
-import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.leinardi.android.speeddial.SpeedDialView
@@ -25,7 +24,7 @@ class PokedexFragment : Fragment() {
 
     private val pokedexViewModel: PokedexViewModel by viewModel()
     private var viewBinding: FragmentPokedexBinding? = null
-    private var selectedPokemonId: String? = null
+    private var catalogAdapter: PokemonAdapter? = null
     private var hasCachedPokemon = false
     private var catalog: List<Pokemon> = emptyList()
     private var query = ""
@@ -48,10 +47,6 @@ class PokedexFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        if (selectedPokemonId != null) {
-            postponeEnterTransition()
-        }
-
         return inflater.inflate(R.layout.fragment_pokedex, container, false)
     }
 
@@ -65,9 +60,14 @@ class PokedexFragment : Fragment() {
 
         val layoutManager = GridLayoutManager(context, 2)
         viewBinding?.recyclerView?.layoutManager = layoutManager
+        catalogAdapter = PokemonAdapter(emptyList(), itemClickedListener = { pokemon, _ ->
+            val bundle = bundleOf("id" to pokemon.id, "name" to pokemon.name)
+            findNavController().navigate(R.id.action_navigation_pokedex_to_navigation_dashboard, bundle)
+        })
+        viewBinding?.recyclerView?.adapter = catalogAdapter
 
         pokedexViewModel.getListPokemon().observe(viewLifecycleOwner, Observer { pokemons ->
-            catalog = pokemons
+            catalog = pokemons.sortedWith(compareBy<Pokemon> { CatalogFilter.number(it.id) ?: Int.MAX_VALUE }.thenBy { it.id })
             hasCachedPokemon = pokemons.isNotEmpty()
             renderCatalog()
             renderLoadState()
@@ -111,33 +111,7 @@ class PokedexFragment : Fragment() {
             getString(R.string.catalog_count, filtered.size)
         }
         binding.catalogEmpty.isVisible = hasCachedPokemon && filtered.isEmpty()
-        viewBinding?.recyclerView?.adapter = PokemonAdapter(
-            list = filtered,
-            itemClickedListener = { pokemon, viewHolder ->
-                selectedPokemonId = pokemon.id
-
-                val extras = FragmentNavigatorExtras(
-                    viewHolder.itemView to viewHolder.viewBinding.imageView.transitionName
-                )
-
-                val bundle = bundleOf(
-                    "id" to pokemon.id,
-                    "name" to pokemon.name
-                )
-
-                findNavController()
-                    .navigate(
-                        R.id.action_navigation_pokedex_to_navigation_dashboard,
-                        bundle,
-                        null,
-//                            extras
-                    )
-            },
-            imageLoadedListener = { pokemon, _ ->
-                if (pokemon.id == selectedPokemonId) {
-                    startPostponedEnterTransition()
-                }
-            })
+        catalogAdapter?.submitList(filtered)
     }
 
     private fun renderLoadState() {
@@ -201,6 +175,8 @@ class PokedexFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        viewBinding?.recyclerView?.adapter = null
+        catalogAdapter = null
         viewBinding = null
         super.onDestroyView()
     }
