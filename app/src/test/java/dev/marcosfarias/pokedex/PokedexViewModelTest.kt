@@ -8,6 +8,10 @@ import dev.marcosfarias.pokedex.repository.PokemonService
 import dev.marcosfarias.pokedex.ui.pokedex.PokedexViewModel
 import io.mockk.*
 import org.junit.*
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.io.IOException
 
 class PokedexViewModelTest {
 
@@ -18,8 +22,11 @@ class PokedexViewModelTest {
     private val service: PokemonService = mockk(relaxed = true)
     private lateinit var viewModel: PokedexViewModel
 
+    private val call = mockk<Call<List<Pokemon>>>(relaxed = true)
+
     @Before
     fun before() {
+        every { service.get() } returns call
         viewModel = PokedexViewModel(dao, service)
     }
 
@@ -42,6 +49,61 @@ class PokedexViewModelTest {
 
         // THEN
         Assert.assertEquals(expected, result.value!!)
+    }
+
+    @Test
+    fun `reload ignores clicks while already loading`() {
+        viewModel.reload()
+
+        verify(exactly = 1) { service.get() }
+        Assert.assertEquals(PokedexViewModel.LoadState.LOADING, viewModel.loadState.value)
+    }
+
+    @Test
+    fun `network failure exposes retry and preserves the cache source`() {
+        val callback = slot<Callback<List<Pokemon>>>()
+        verify { call.enqueue(capture(callback)) }
+        callback.captured.onFailure(call, IOException("offline"))
+
+        Assert.assertEquals(PokedexViewModel.LoadState.ERROR, viewModel.loadState.value)
+        verify(exactly = 0) { dao.add(any()) }
+        viewModel.reload()
+
+        verify(exactly = 2) { service.get() }
+        Assert.assertEquals(PokedexViewModel.LoadState.LOADING, viewModel.loadState.value)
+    }
+
+    @Test
+    fun `empty response leaves loading without replacing cached data`() {
+        val callback = slot<Callback<List<Pokemon>>>()
+        verify { call.enqueue(capture(callback)) }
+        callback.captured.onResponse(call, Response.success(emptyList()))
+
+        Assert.assertEquals(PokedexViewModel.LoadState.ERROR, viewModel.loadState.value)
+        verify(exactly = 0) { dao.add(any()) }
+    }
+
+
+    @Test
+    fun `synchronous service failure leaves error and permits retry`() {
+        every { service.get() } throws IllegalStateException("synthetic get")
+        val recovering = PokedexViewModel(dao, service)
+        Assert.assertEquals(PokedexViewModel.LoadState.ERROR, recovering.loadState.value)
+
+        every { service.get() } returns call
+        recovering.reload()
+        Assert.assertEquals(PokedexViewModel.LoadState.LOADING, recovering.loadState.value)
+    }
+
+    @Test
+    fun `synchronous enqueue failure leaves error and permits retry`() {
+        every { call.enqueue(any()) } throws IllegalStateException("synthetic enqueue")
+        val recovering = PokedexViewModel(dao, service)
+        Assert.assertEquals(PokedexViewModel.LoadState.ERROR, recovering.loadState.value)
+
+        every { call.enqueue(any()) } just Runs
+        recovering.reload()
+        Assert.assertEquals(PokedexViewModel.LoadState.LOADING, recovering.loadState.value)
     }
 
     companion object {

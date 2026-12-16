@@ -63,8 +63,8 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
 
     // Persistence
-    implementation("androidx.room:room-runtime:2.4.0-alpha03")
-    kapt("androidx.room:room-compiler:2.4.0-alpha03")
+    implementation("androidx.room:room-runtime:2.4.3")
+    kapt("androidx.room:room-compiler:2.4.3")
 
     // Glide
     kapt("com.github.bumptech.glide:compiler:4.13.2")
@@ -85,5 +85,5 @@ dependencies {
     androidTestImplementation("io.mockk:mockk-android:1.12.4")
     androidTestImplementation("io.mockk:mockk-agent-jvm:1.12.4")
     testImplementation("io.mockk:mockk:1.12.4")
-    testImplementation("io.mockk:mockk-agent-jvm:1.12.0")
+    testImplementation("io.mockk:mockk-agent-jvm:1.12.4")
 }

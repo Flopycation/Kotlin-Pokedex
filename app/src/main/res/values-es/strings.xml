@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pokédex</string>
+    <string name="title_home">Inicio</string>
+    <string name="title_dashboard">Detalle</string>
+    <string name="in_progress">En progreso…</string>
+    <string name="non_evolving_pokemon">Pokémon sin evolución</string>
+    <string name="menu_item_1">Pokédex</string>
+    <string name="menu_item_2">Movimientos</string>
+    <string name="menu_item_3">Habilidades</string>
+    <string name="menu_item_4">Objetos</string>
+    <string name="menu_item_5">Ubicaciones</string>
+    <string name="menu_item_6">Tabla de tipos</string>
+    <string name="generation">Generación</string>
+    <string name="generation_item_1">Generación I</string>
+    <string name="generation_item_2">Generación II</string>
+    <string name="generation_item_3">Generación III</string>
+    <string name="generation_item_4">Generación IV</string>
+    <string name="generation_item_5">Generación V</string>
+    <string name="generation_item_6">Generación VI</string>
+    <string name="generation_item_7">Generación VII</string>
+    <string name="generation_item_8">Generación VIII</string>
+    <string name="pokemon_news">Noticias Pokémon</string>
+    <string name="view_all">Ver todo</string>
+    <string name="main_title">¿Qué Pokémon\nestás buscando?</string>
+    <string name="main_search">Buscar Pokémon, movimiento, habilidad, etc.</string>
+    <string name="news_title">Pokémon Rumble Rush llegará pronto</string>
+    <string name="news_date">15 mayo 2019</string>
+    <string name="lorem_small">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla in nisi at turpis.</string>
+    <string name="lorem_large">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</string>
+    <string name="dashboard_tab_1">Acerca de</string>
+    <string name="dashboard_tab_2">Estadísticas</string>
+    <string name="dashboard_tab_3">Evolución</string>
+    <string name="dashboard_tab_4">Movimientos</string>
+    <string name="pokedex_load_error">No se han podido cargar los Pokémon.</string>
+    <string name="pokedex_refresh_error">No se ha podido actualizar. Se muestran los Pokémon guardados.</string>
+    <string name="pokedex_loading">Cargando Pokémon</string>
+    <string name="retry">Reintentar</string>
+    <string name="catalog_search_hint">Buscar por nombre o número</string>
+    <string name="catalog_all_generations">Todas las generaciones</string>
+    <string name="catalog_apply">Aplicar</string>
+    <string name="catalog_clear">Limpiar</string>
+    <string name="catalog_empty">Ningún Pokémon coincide con estos filtros.</string>
+    <string name="catalog_count">Pokédex (%1$d)</string>
+</resources>

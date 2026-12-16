@@ -1,17 +1,37 @@
-name: reviewdog
-on: [pull_request]
+name: Android CI
+on:
+  push:
+    branches: [master, 'fix/pokedex-load-retry']
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 jobs:
   ktlint:
-    name: Check Code Quality
-    runs-on: ubuntu-latest
-
+    name: Build, test and lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Clone repo
-        uses: actions/checkout@master
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          fetch-depth: 1
-      - name: ktlint
-        uses: ScaCap/action-ktlint@master
+          persist-credentials: false
+      - name: Install Android SDK packages
+        run: '"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-31" "build-tools;30.0.3"'
+      - name: Set up JDK 11
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          reporter: github-pr-review
+          distribution: temurin
+          java-version: '11'
+      - name: Compile debug APK and run local unit tests
+        run: bash ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+      - name: Run existing project lint task
+        run: bash ./gradlew --no-daemon :app:ktlint
+      - name: Verify debug APK and record size
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "${ANDROID_HOME}/build-tools/30.0.3/apksigner" verify --verbose "$apk"
+          sha256sum "$apk"
+          wc -c "$apk"

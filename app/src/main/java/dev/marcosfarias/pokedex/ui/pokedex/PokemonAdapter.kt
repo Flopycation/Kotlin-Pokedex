@@ -7,6 +7,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dev.marcosfarias.pokedex.GlideApp
 import dev.marcosfarias.pokedex.R
@@ -16,10 +18,24 @@ import dev.marcosfarias.pokedex.utils.ImageLoadingListener
 import dev.marcosfarias.pokedex.utils.PokemonColorUtil
 
 class PokemonAdapter(
-    private val list: List<Pokemon>,
+    list: List<Pokemon>,
     private val itemClickedListener: OnItemClickedListener? = null,
     private val imageLoadedListener: OnImageLoadedListener? = null
-) : RecyclerView.Adapter<PokemonAdapter.ViewHolder>() {
+) : ListAdapter<Pokemon, PokemonAdapter.ViewHolder>(DIFF) {
+
+    init {
+        submitList(list.toList())
+    }
+
+    private companion object {
+        val DIFF = object : DiffUtil.ItemCallback<Pokemon>() {
+            override fun areItemsTheSame(oldItem: Pokemon, newItem: Pokemon): Boolean =
+                oldItem.id == newItem.id
+
+            override fun areContentsTheSame(oldItem: Pokemon, newItem: Pokemon): Boolean =
+                oldItem == newItem
+        }
+    }
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
@@ -53,7 +69,7 @@ class PokemonAdapter(
                 viewBinding.textViewType1.isVisible = thirdType != null
             }
 
-            GlideApp.with(itemView.context)
+            GlideApp.with(itemView)
                 .load(item.imageurl)
                 .placeholder(android.R.color.transparent)
                 .addListener(ImageLoadingListener {
@@ -74,12 +90,13 @@ class PokemonAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val item = list[position]
+        val item = getItem(position)
         holder.bindView(item, itemClickedListener, imageLoadedListener)
     }
 
-    override fun getItemCount(): Int {
-        return list.size
+    override fun onViewRecycled(holder: ViewHolder) {
+        GlideApp.with(holder.itemView).clear(holder.viewBinding.imageView)
+        super.onViewRecycled(holder)
     }
 }
 

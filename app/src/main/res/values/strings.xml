@@ -31,4 +31,14 @@
     <string name="dashboard_tab_2">Base Stats</string>
     <string name="dashboard_tab_3">Evolution</string>
     <string name="dashboard_tab_4">Moves</string>
+    <string name="pokedex_load_error">Could not load Pokémon.</string>
+    <string name="retry">Retry</string>
+    <string name="pokedex_refresh_error">Could not refresh. Showing saved Pokémon.</string>
+    <string name="pokedex_loading">Loading Pokémon</string>
+    <string name="catalog_search_hint">Search by name or number</string>
+    <string name="catalog_all_generations">All generations</string>
+    <string name="catalog_apply">Apply</string>
+    <string name="catalog_clear">Clear</string>
+    <string name="catalog_empty">No Pokémon match these filters.</string>
+    <string name="catalog_count">Pokédex (%1$d)</string>
 </resources>

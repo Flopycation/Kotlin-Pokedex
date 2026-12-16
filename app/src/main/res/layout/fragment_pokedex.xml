@@ -18,7 +18,7 @@
         android:adjustViewBounds="true"
         android:alpha="0.10"
         android:background="@drawable/pokeball"
-        android:tint="@color/white" />
+        app:tint="@color/white" />
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
@@ -44,6 +44,8 @@
                 app:layout_collapseMode="pin">
 
                 <TextView
+                    android:id="@+id/catalogTitle"
+                    android:accessibilityLiveRegion="polite"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/app_name"
@@ -80,9 +82,50 @@
         app:sdMainFabClosedSrc="@drawable/filter" />
 
 
+    <LinearLayout
+        android:id="@+id/loadError"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="24dp"
+        android:background="@color/white"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/loadErrorMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:text="@string/pokedex_load_error" />
+
+        <Button
+            android:id="@+id/retryButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/retry" />
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/catalogEmpty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_margin="24dp"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:text="@string/catalog_empty"
+        android:textColor="@color/black"
+        android:visibility="gone" />
+
     <ProgressBar
         android:layout_gravity="center"
         android:id="@+id/progressBar"
+        android:contentDescription="@string/pokedex_loading"
         style="?android:attr/progressBarStyleLarge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
